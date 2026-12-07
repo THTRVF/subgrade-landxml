@@ -1,7 +1,8 @@
-# Subgrade LandXML Bridge (`subgrade-landxml`)
-**Lightweight Python Utility for Civil 3D & QGIS Geotechnical Surface Interoperability**
+# Subgrade LandXML Bridge ( `subgrade-landxml` )
 
-[![Download ZIP](https://img.shields.io/badge/Download-Tool_Archive_(ZIP)-brightgreen?style=for-the-badge&logo=github)](https://github.com/THTRVF/subgrade-landxml/archive/refs/heads/main.zip)
+### Lightweight Python Utility for Civil 3D & QGIS Geotechnical Surface Interoperability
+
+[![Download Tool Archive](https://img.shields.io/badge/Download-Tool_Archive_(ZIP)-brightgreen?style=for-the-badge&logo=github)](https://github.com/THTRVF/subgrade-landxml/archive/refs/heads/main.zip)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Format: LandXML 1.2](https://img.shields.io/badge/Format-LandXML_1.2-orange.svg)](http://www.landxml.org)
 [![Civil 3D](https://img.shields.io/badge/AutoCAD-Civil_3D_Ready-blue.svg)](https://www.autodesk.com)
@@ -13,10 +14,10 @@
 
 ### 🚀 Quick Start for Civil Engineers (No Git Required)
 
-#### 1. Download the Tool
-Click the green button above or **[Download the ZIP Archive](https://github.com/THTRVF/subgrade-landxml/archive/refs/heads/main.zip)** and extract it to your project folder.
+#### 1. Download
+Click the green button above or **[Download the ZIP Archive](https://github.com/THTRVF/subgrade-landxml/archive/refs/heads/main.zip)** and extract it to your working folder.
 
 #### 2. Run the Converter
-Open your terminal/command prompt in the folder and run:
+Open your terminal/command prompt in that folder and run:
 ```bash
 python export.py sample_boreholes.csv
