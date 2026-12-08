@@ -6,9 +6,9 @@ Author: Peggy Foster | Terra Hydro Technologies
 
 import sys
 import os
-import xml.etree.ElementTree as ET
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtWidgets import QAction, QMessageBox
+from qgis.PyQt.QtGui import QAction
+from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.core import (
     QgsVectorLayer, QgsFeature, QgsGeometry, QgsPointXY, 
     QgsProject, QgsFillSymbol, QgsVectorFileWriter
@@ -19,9 +19,9 @@ if plugin_dir not in sys.path:
     sys.path.insert(0, plugin_dir)
 
 try:
-    from .export import generate_landxml
+    from .export import generate_landxml, compute_triangles
 except ImportError:
-    from export import generate_landxml
+    from export import generate_landxml, compute_triangles
 
 from .dialog import SubgradeLandXMLDialog
 
@@ -60,10 +60,6 @@ class SubgradeLandXMLPlugin:
     def run(self):
         self.dlg = SubgradeLandXMLDialog(self.iface.mainWindow())
         self.dlg.setWindowModality(getattr(Qt, 'WindowModality', Qt).NonModal)
-        try:
-            self.dlg.btn_export.clicked.disconnect()
-        except Exception:
-            pass
         self.dlg.btn_export.clicked.connect(self.execute_export)
         self.dlg.btn_cancel.clicked.connect(self.dlg.close)
 
@@ -116,33 +112,23 @@ class SubgradeLandXMLPlugin:
         try:
             generated_files = []
 
-            # 1. GENERATE LANDXML (IF CHECKED)
+            # 1. GENERATE 3D DELAUNAY MESH DIRECTLY IN MEMORY
+            faces = compute_triangles(points)
+
+            # 2. GENERATE LANDXML (IF CHECKED)
             if want_landxml:
                 generate_landxml(points, surface_name, xml_path)
                 generated_files.append(f"• 3D LandXML 1.2 (CAD): {xml_path}")
 
-            # 2. BUILD QGIS 3D VECTOR LAYER
-            if not os.path.exists(xml_path):
-                generate_landxml(points, surface_name, xml_path)
-
-            tree = ET.parse(xml_path)
-            root = tree.getroot()
-            ns = {'lx': 'http://www.landxml.org/schema/LandXML-1.2'}
-
-            pts = {}
-            for p in root.findall('.//lx:P', ns):
-                pid = int(p.attrib['id'])
-                vals = [float(v) for v in p.text.strip().split()]
-                pts[pid] = QgsPointXY(vals[1], vals[0])
-
+            # 3. BUILD QGIS 3D VECTOR LAYER DIRECTLY FROM IN-MEMORY NODES
+            coord_map = {idx + 1: QgsPointXY(float(p[1]), float(p[2])) for idx, p in enumerate(points)}
             crs_str = layer.crs().authid() if layer.crs().isValid() else "EPSG:2231"
             tin_layer = QgsVectorLayer(f"Polygon?crs={crs_str}", surface_name, "memory")
             pr = tin_layer.dataProvider()
 
             features = []
-            for f in root.findall('.//lx:F', ns):
-                indices = [int(i) for i in f.text.strip().split()]
-                poly_pts = [pts[indices[0]], pts[indices[1]], pts[indices[2]], pts[indices[0]]]
+            for f in faces:
+                poly_pts = [coord_map[f[0]], coord_map[f[1]], coord_map[f[2]], coord_map[f[0]]]
                 feat = QgsFeature()
                 feat.setGeometry(QgsGeometry.fromPolygonXY([poly_pts]))
                 features.append(feat)
@@ -157,11 +143,7 @@ class SubgradeLandXMLPlugin:
             })
             tin_layer.renderer().setSymbol(symbol)
 
-            # Clean up temp xml if user only requested GeoPackage
-            if not want_landxml and os.path.exists(xml_path):
-                os.remove(xml_path)
-
-            # 3. GENERATE GEOPACKAGE (IF CHECKED)
+            # 4. GENERATE GEOPACKAGE (IF CHECKED)
             if want_gpkg:
                 save_opts = QgsVectorFileWriter.SaveVectorOptions()
                 save_opts.driverName = "GPKG"
@@ -174,7 +156,7 @@ class SubgradeLandXMLPlugin:
                 )
                 generated_files.append(f"• OGC GeoPackage (GIS): {gpkg_path}")
 
-            # 4. AUTO-LOAD TO MAP CANVAS
+            # 5. AUTO-LOAD TO MAP CANVAS
             QgsProject.instance().addMapLayer(tin_layer)
             self.iface.setActiveLayer(tin_layer)
 
