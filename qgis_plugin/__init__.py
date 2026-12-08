@@ -15,11 +15,14 @@ from qgis.core import (
 )
 
 plugin_dir = os.path.dirname(__file__)
-parent_dir = os.path.abspath(os.path.join(plugin_dir, '..'))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
+if plugin_dir not in sys.path:
+    sys.path.insert(0, plugin_dir)
 
-from export import generate_landxml
+try:
+    from .export import generate_landxml
+except ImportError:
+    from export import generate_landxml
+
 from .dialog import SubgradeLandXMLDialog
 
 def classFactory(iface):
@@ -175,16 +178,16 @@ class SubgradeLandXMLPlugin:
             QgsProject.instance().addMapLayer(tin_layer)
             self.iface.setActiveLayer(tin_layer)
 
-            summary = "\\n".join(generated_files)
+            summary = "\n".join(generated_files)
             QMessageBox.information(
                 self.dlg,
                 "Deliverables Generated",
-                f"Successfully generated subgrade surface deliverables!\\n\\n"
-                f"{summary}\\n\\n"
+                f"Successfully generated subgrade surface deliverables!\n\n"
+                f"{summary}\n\n"
                 f"Rendered '{surface_name}' live on your QGIS map canvas."
             )
             self.iface.messageBar().pushSuccess("Terra Hydro", f"Deliverables generated for '{surface_name}'.")
             self.dlg.close()
 
         except Exception as e:
-            QMessageBox.critical(self.dlg, "Generation Error", f"Failed to generate deliverables:\\n\\n{str(e)}")
+            QMessageBox.critical(self.dlg, "Generation Error", f"Failed to generate deliverables:\n\n{str(e)}")
