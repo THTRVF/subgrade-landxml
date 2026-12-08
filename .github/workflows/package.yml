@@ -1,0 +1,29 @@
+name: Build Sterile QGIS Plugin Package
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Package Plugin Archive
+        run: |
+          mkdir -p subgrade_surface_bridge
+          cp qgis_plugin/__init__.py subgrade_surface_bridge/
+          cp qgis_plugin/dialog.py subgrade_surface_bridge/
+          cp qgis_plugin/metadata.txt subgrade_surface_bridge/
+          cp qgis_plugin/export.py subgrade_surface_bridge/
+          cp LICENSE subgrade_surface_bridge/
+          zip -r subgrade_surface_bridge.zip subgrade_surface_bridge/ -x "*.pyc"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: subgrade_surface_bridge
+          path: subgrade_surface_bridge.zip
