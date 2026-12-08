@@ -4,7 +4,7 @@ qgisMinimumVersion=3.22
 qgisMaximumVersion=3.99
 description=Compile discrete borehole and piezometric water elevation points directly into 3D LandXML 1.2 TIN surfaces for Civil 3D and QGIS.
 about=Built by Terra Hydro Technologies. Ingests point layers (or DIGGS-aligned geotechnical observation arrays) and builds native 3D LandXML 1.2 TIN surfaces and OGC GeoPackages for seamless civil engineering CAD/BIM interoperability.
-version=1.1.0
+version=1.2.0
 author=Peggy Foster (Terra Hydro Technologies)
 email=peggy@ravensvue.com
 
