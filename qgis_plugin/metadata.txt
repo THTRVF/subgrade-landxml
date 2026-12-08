@@ -1,5 +1,5 @@
 [general]
-name=Subgrade LandXML Bridge
+name=Terra Hydro Subgrade Surface Bridge
 qgisMinimumVersion=3.22
 qgisMaximumVersion=3.99
 description=Compile discrete borehole and piezometric water elevation points directly into 3D LandXML 1.2 TIN surfaces for Civil 3D and QGIS.
@@ -16,6 +16,5 @@ homepage=https://terrahydrotechnologies.com
 # Categorization for Search
 tags=landxml, geotechnical, groundwater, civil 3d, tin, cad, diggs, subsurface, piezometric
 category=Vector
-icon=icon.png
 experimental=False
 deprecated=False
